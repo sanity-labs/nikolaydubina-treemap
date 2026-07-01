@@ -75,6 +75,16 @@ func GetPalette(name string) (ColorfulPalette, bool) {
 		return makePaletteFromCSV(paletteReBuCSV), true
 	case "RdYlGn":
 		return makePaletteFromCSV(paletteRdYlGnCSV), true
+	case "Viridis", "viridis":
+		return ColorfulPalette{
+			{Col: colorful.LinearRgb(0.267, 0.005, 0.329), Pos: 0.00},
+			{Col: colorful.LinearRgb(0.283, 0.141, 0.458), Pos: 0.20},
+			{Col: colorful.LinearRgb(0.254, 0.265, 0.530), Pos: 0.40},
+			{Col: colorful.LinearRgb(0.207, 0.372, 0.553), Pos: 0.60},
+			{Col: colorful.LinearRgb(0.164, 0.471, 0.558), Pos: 0.75},
+			{Col: colorful.LinearRgb(0.478, 0.821, 0.318), Pos: 0.90},
+			{Col: colorful.LinearRgb(0.993, 0.906, 0.144), Pos: 1.00},
+		}, true
 	default:
 		return nil, false
 	}

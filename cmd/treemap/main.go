@@ -56,7 +56,7 @@ func main() {
 	flag.Float64Var(&marginBox, "margin-box", 4, "margin between boxes")
 	flag.Float64Var(&paddingBox, "padding-box", 4, "padding between box border and content")
 	flag.Float64Var(&padding, "padding", 32, "padding around root content")
-	flag.StringVar(&colorScheme, "color", "balance", "color scheme (RdBu, balance, none)")
+	flag.StringVar(&colorScheme, "color", "soft", "color scheme (soft, Viridis, RdBu, RdYlGn, balance, none)")
 	flag.StringVar(&colorBorder, "color-border", "auto", "color of borders (light, dark, auto)")
 	flag.IntVar(&fontSize, "font-size", 12, "font size of labels in pixels")
 	flag.StringVar(&layoutMode, "layout", render.LayoutSquarify, "layout algorithm (squarify, wide)")
@@ -117,7 +117,10 @@ func main() {
 	case colorScheme == "none":
 		colorer = render.NoneColorer{}
 		borderColor = grey
-	case colorScheme == "balanced":
+	case colorScheme == "soft":
+		colorer = render.SoftColorer{}
+		borderColor = color.White
+	case colorScheme == "balance" || colorScheme == "balanced":
 		colorer = treeHueColorer
 		borderColor = color.White
 	case hasPalette && tree.HasHeat():

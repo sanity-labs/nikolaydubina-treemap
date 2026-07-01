@@ -14,3 +14,13 @@ func TestGetPaletteBasic(t *testing.T) {
 		t.Errorf("exp(%#v) != got(%#v)", expColor, palette[0].Col)
 	}
 }
+
+func TestGetPaletteViridis(t *testing.T) {
+	palette, ok := GetPalette("Viridis")
+	if !ok {
+		t.Fatal("expected Viridis palette")
+	}
+	if len(palette) == 0 {
+		t.Fatal("expected Viridis colors")
+	}
+}
