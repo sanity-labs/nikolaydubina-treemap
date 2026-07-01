@@ -76,6 +76,43 @@ func TestTextSVGUsesTextFontSize(t *testing.T) {
 	}
 }
 
+func TestTextSVGAccentsPathPrefix(t *testing.T) {
+	svg := TextSVG(&UIText{Text: "foo/bar", FontSize: 12, Accent: 4, Color: color.Black})
+
+	if !strings.Contains(svg, `fill="rgb(75, 85, 99)">foo/</tspan><tspan>bar</tspan>`) {
+		t.Fatalf("path prefix is not accented: %s", svg)
+	}
+	if strings.Contains(svg, `font-weight`) {
+		t.Fatalf("path prefix should not use font weight: %s", svg)
+	}
+}
+
+func TestTextSVGAccentsWrappedPathPrefix(t *testing.T) {
+	svg := TextSVG(&UIText{Text: "foo/\nbar/baz", FontSize: 12, Accent: 9, Color: color.Black})
+
+	if !strings.Contains(svg, `fill="rgb(75, 85, 99)">foo/</tspan>`) {
+		t.Fatalf("first prefix line is not accented: %s", svg)
+	}
+	if !strings.Contains(svg, `fill="rgb(75, 85, 99)">bar/</tspan><tspan>baz</tspan>`) {
+		t.Fatalf("second prefix line is not accented correctly: %s", svg)
+	}
+}
+
+func TestPathPrefixLength(t *testing.T) {
+	if got := pathPrefixLength("foo/bar"); got != 4 {
+		t.Fatalf("wrong prefix length: %d", got)
+	}
+	if got := pathPrefixLength("foo/bar/baz"); got != 8 {
+		t.Fatalf("wrong prefix length: %d", got)
+	}
+	if got := pathPrefixLength("foo/\nbar/baz"); got != 9 {
+		t.Fatalf("wrong prefix length: %d", got)
+	}
+	if got := pathPrefixLength("foo"); got != 0 {
+		t.Fatalf("wrong prefix length: %d", got)
+	}
+}
+
 func TestNewUIBoxSkipsTextThatDoesNotFit(t *testing.T) {
 	box := UITreeMapBuilder{Colorer: NoneColorer{}}.NewUIBox("root", tinyTree(), 0, 0, 20, 20, 0, 0)
 	if box.Title != nil {

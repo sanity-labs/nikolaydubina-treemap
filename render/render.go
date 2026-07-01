@@ -34,6 +34,7 @@ type UIText struct {
 	W        float64
 	Scale    float64
 	FontSize int
+	Accent   int
 	Color    color.Color
 }
 
@@ -126,6 +127,7 @@ func (s UITreeMapBuilder) NewUIBox(node string, tree treemap.Tree, x, y, w, h, m
 				H:        titleHeight,
 				Scale:    1,
 				FontSize: fontSize,
+				Accent:   pathPrefixLength(wrappedTitle),
 				Color:    s.Colorer.ColorText(tree, node),
 			}
 		}
@@ -206,6 +208,15 @@ func fitText(text string, fontSize int, W float64) (wrapped string, h float64) {
 	}
 
 	return strings.Join(lines, "\n"), float64(len(lines)) * textHeight(text, float64(fontSize))
+}
+
+func pathPrefixLength(text string) int {
+	idx := strings.LastIndex(text, "/")
+	if idx < 0 {
+		return 0
+	}
+
+	return len([]rune(text[:idx+1]))
 }
 
 func wrapText(text string, fontSize int, W float64) []string {

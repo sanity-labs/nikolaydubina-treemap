@@ -104,9 +104,21 @@ func TextSVG(t *UIText) string {
 	}
 	lines := strings.Split(t.Text, "\n")
 	lineSVG := ""
-	for _, line := range lines {
+	accentRemaining := t.Accent
+	ar, ag, ab := accentTextColor(r, g, b)
+	accentStyle := fmt.Sprintf(`fill="rgb(%d, %d, %d)"`, ar, ag, ab)
+	for i, line := range lines {
 		dy := textHeight(line, float64(fontSize))
-		lineSVG += fmt.Sprintf(`<tspan x="0" dy="%f">%s</tspan>`, dy, xmlEscaper.Replace(line))
+		lineSVG += lineTextSVG(line, dy, accentRemaining, accentStyle)
+		if accentRemaining > 0 {
+			accentRemaining -= len([]rune(line))
+			if i < len(lines)-1 {
+				accentRemaining--
+			}
+			if accentRemaining < 0 {
+				accentRemaining = 0
+			}
+		}
 	}
 
 	s := fmt.Sprintf(`
@@ -123,4 +135,26 @@ func TextSVG(t *UIText) string {
 		lineSVG,
 	)
 	return s
+}
+
+func lineTextSVG(line string, dy float64, accentRemaining int, accentStyle string) string {
+	if accentRemaining <= 0 {
+		return fmt.Sprintf(`<tspan x="0" dy="%f">%s</tspan>`, dy, xmlEscaper.Replace(line))
+	}
+
+	runes := []rune(line)
+	if accentRemaining >= len(runes) {
+		return fmt.Sprintf(`<tspan x="0" dy="%f" %s>%s</tspan>`, dy, accentStyle, xmlEscaper.Replace(line))
+	}
+
+	accent := string(runes[:accentRemaining])
+	rest := string(runes[accentRemaining:])
+	return fmt.Sprintf(`<tspan x="0" dy="%f" %s>%s</tspan><tspan>%s</tspan>`, dy, accentStyle, xmlEscaper.Replace(accent), xmlEscaper.Replace(rest))
+}
+
+func accentTextColor(r, g, b uint32) (uint32, uint32, uint32) {
+	if r+g+b > 384 {
+		return 229, 231, 235
+	}
+	return 75, 85, 99
 }
