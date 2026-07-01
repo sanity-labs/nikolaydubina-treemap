@@ -5,6 +5,8 @@ import (
 	"sort"
 )
 
+const maxWideAspectRatio = 4.0
+
 type Box struct {
 	X float64
 	Y float64
@@ -25,6 +27,16 @@ type wrappedArea struct {
 // Returns boxes in same order as areas.
 // Zero areas will have zero-value box.
 func Squarify(box Box, areas []float64) []Box {
+	return squarify(box, areas, false)
+}
+
+// SquarifyWide partitions box into parts while preferring wide horizontal strips.
+// This keeps labels more readable at the cost of less square rectangles.
+func SquarifyWide(box Box, areas []float64) []Box {
+	return squarify(box, areas, true)
+}
+
+func squarify(box Box, areas []float64, preferWide bool) []Box {
 	// normalize and sort from highest to lowest
 	sortedAreas := make([]wrappedArea, len(areas))
 	for i, s := range normalizeAreas(areas, (box.W * box.H)) {
@@ -42,8 +54,9 @@ func Squarify(box Box, areas []float64) []Box {
 
 	// squarify
 	layout := squarifyBoxLayout{
-		boxes:     nil,
-		freeSpace: box,
+		boxes:      nil,
+		freeSpace:  box,
+		preferWide: preferWide,
 	}
 	layout.squarify(cleanAreas, nil, math.Min(layout.freeSpace.W, layout.freeSpace.H))
 
@@ -83,8 +96,9 @@ func normalizeAreas(areas []float64, target float64) []float64 {
 
 // squarifyBoxLayout defines how to partition BoundingBox into boxes
 type squarifyBoxLayout struct {
-	boxes     []Box // fixed boxes that have been positioned and sized already
-	freeSpace Box   // free space that is left. will be used to fill out with new boxes
+	boxes      []Box // fixed boxes that have been positioned and sized already
+	freeSpace  Box   // free space that is left. will be used to fill out with new boxes
+	preferWide bool
 }
 
 // squarify expects normalized areas that add up to free space.
@@ -113,11 +127,64 @@ func (l *squarifyBoxLayout) squarify(unassignedAreas []float64, stackAreas []flo
 
 // stackBoxes makes new boxes accordingly to areas and fix them into freeSpacelayout within bounding box
 func (l *squarifyBoxLayout) stackBoxes(stackAreas []float64) {
+	if l.preferWide {
+		l.stackBoxesWide(stackAreas)
+		return
+	}
+
 	if l.freeSpace.W < l.freeSpace.H {
 		l.stackBoxesHorizontal(stackAreas)
 	} else {
 		l.stackBoxesVertical(stackAreas)
 	}
+}
+
+func (l *squarifyBoxLayout) stackBoxesWide(areas []float64) {
+	horizontalAspect := l.stackAspectRatio(areas, true)
+	verticalAspect := l.stackAspectRatio(areas, false)
+	if horizontalAspect <= maxWideAspectRatio || horizontalAspect <= verticalAspect*1.25 {
+		l.stackBoxesHorizontal(areas)
+		return
+	}
+
+	l.stackBoxesVertical(areas)
+}
+
+func (l *squarifyBoxLayout) stackAspectRatio(areas []float64, horizontal bool) float64 {
+	stackArea := 0.0
+	for _, s := range areas {
+		stackArea += s
+	}
+	if stackArea == 0 {
+		return 0
+	}
+
+	totalArea := l.freeSpace.W * l.freeSpace.H
+	if totalArea == 0 {
+		return 0
+	}
+
+	worst := 0.0
+	for _, s := range areas {
+		var w, h float64
+		if horizontal {
+			w = l.freeSpace.W * s / stackArea
+			h = l.freeSpace.H * stackArea / totalArea
+		} else {
+			w = l.freeSpace.W * stackArea / totalArea
+			h = l.freeSpace.H * s / stackArea
+		}
+
+		if w == 0 || h == 0 {
+			continue
+		}
+		aspect := math.Max(w/h, h/w)
+		if aspect > worst {
+			worst = aspect
+		}
+	}
+
+	return worst
 }
 
 // stackBoxesVertical takes vertical chunk of free space of bounding box and partitiones it into areas

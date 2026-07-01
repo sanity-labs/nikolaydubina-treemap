@@ -325,6 +325,30 @@ func TestSquarify(t *testing.T) {
 	}
 }
 
+func TestSquarifyWide(t *testing.T) {
+	boxes := SquarifyWide(Box{W: 6, H: 4}, []float64{12, 12})
+	expBoxes := []Box{
+		{X: 0, Y: 0, W: 6, H: 2},
+		{X: 0, Y: 2, W: 6, H: 2},
+	}
+
+	if !eqSliceBox(expBoxes, boxes) {
+		t.Fatalf("wrong boxes: exp(%#v) != got(%#v)", expBoxes, boxes)
+	}
+}
+
+func TestSquarifyWideStillCreatesGrid(t *testing.T) {
+	boxes := SquarifyWide(Box{W: 6, H: 4}, []float64{6, 6, 6, 6})
+
+	for _, box := range boxes {
+		if box.W < 6 {
+			return
+		}
+	}
+
+	t.Fatalf("wide layout only created full-width rows: %#v", boxes)
+}
+
 func eqSliceBox(a, b []Box) bool {
 	if len(a) != len(b) {
 		return false

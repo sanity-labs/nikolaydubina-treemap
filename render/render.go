@@ -11,6 +11,8 @@ import (
 const (
 	defaultFontSize      int     = 12
 	fontFamily                   = "Verdana, Arial, sans-serif"
+	LayoutSquarify               = "squarify"
+	LayoutWide                   = "wide"
 	textHeightMultiplier float64 = 1.2
 	tooSmallBoxHeight    float64 = 5
 	tooSmallBoxWidth     float64 = 5
@@ -61,6 +63,7 @@ type UITreeMapBuilder struct {
 	Colorer     Colorer
 	BorderColor color.Color
 	FontSize    int
+	Layout      string
 }
 
 func (s UITreeMapBuilder) NewUITreeMap(tree treemap.Tree, w, h, margin, padding, paddingRoot float64) UIBox {
@@ -134,6 +137,9 @@ func (s UITreeMapBuilder) NewUIBox(node string, tree treemap.Tree, x, y, w, h, m
 		H: t.H - (2 * padding) - textHeight - (2 * textMarginH),
 	}
 	boxes := layout.Squarify(childrenContainer, areas)
+	if s.layout() == LayoutWide {
+		boxes = layout.SquarifyWide(childrenContainer, areas)
+	}
 
 	for i, toPath := range tree.To[node] {
 		if boxes[i] == layout.NilBox {
@@ -163,6 +169,13 @@ func (s UITreeMapBuilder) fontSize() int {
 		return s.FontSize
 	}
 	return defaultFontSize
+}
+
+func (s UITreeMapBuilder) layout() string {
+	if s.Layout != "" {
+		return s.Layout
+	}
+	return LayoutSquarify
 }
 
 func nodeSize(tree treemap.Tree, node string) float64 {

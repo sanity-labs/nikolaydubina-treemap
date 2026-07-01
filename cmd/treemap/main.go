@@ -41,6 +41,7 @@ func main() {
 		colorScheme   string
 		colorBorder   string
 		fontSize      int
+		layoutMode    string
 		imputeHeat    bool
 		keepLongPaths bool
 	)
@@ -57,11 +58,15 @@ func main() {
 	flag.StringVar(&colorScheme, "color", "balance", "color scheme (RdBu, balance, none)")
 	flag.StringVar(&colorBorder, "color-border", "auto", "color of borders (light, dark, auto)")
 	flag.IntVar(&fontSize, "font-size", 12, "font size of labels in pixels")
+	flag.StringVar(&layoutMode, "layout", render.LayoutSquarify, "layout algorithm (squarify, wide)")
 	flag.BoolVar(&imputeHeat, "impute-heat", false, "impute heat for parents(weighted sum) and leafs(0.5)")
 	flag.BoolVar(&keepLongPaths, "long-paths", false, "keep long paths when paren has single child")
 	flag.Parse()
 	if fontSize <= 0 {
 		log.Fatal("font-size must be greater than 0")
+	}
+	if layoutMode != render.LayoutSquarify && layoutMode != render.LayoutWide {
+		log.Fatal("layout must be one of: squarify, wide")
 	}
 
 	in, err := io.ReadAll(os.Stdin)
@@ -143,6 +148,7 @@ func main() {
 		Colorer:     colorer,
 		BorderColor: borderColor,
 		FontSize:    fontSize,
+		Layout:      layoutMode,
 	}
 	spec := uiBuilder.NewUITreeMap(*tree, w, h, marginBox, paddingBox, padding)
 	renderer := render.SVGRenderer{}
