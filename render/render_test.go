@@ -55,6 +55,13 @@ func TestFitTextSplitsLongWords(t *testing.T) {
 	}
 }
 
+func TestFitTextPrefersSplittingAfterNonLetters(t *testing.T) {
+	text, _ := fitText("alpha-beta", 10, 45)
+	if text != "alpha-\nbeta" {
+		t.Fatalf("wrong wrapped text: %q", text)
+	}
+}
+
 func TestTextSVGUsesTextFontSize(t *testing.T) {
 	svg := TextSVG(&UIText{Text: "a\nb", FontSize: 18, Color: color.Black})
 

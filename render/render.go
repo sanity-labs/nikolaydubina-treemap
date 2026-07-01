@@ -3,6 +3,7 @@ package render
 import (
 	"image/color"
 	"strings"
+	"unicode"
 
 	"github.com/nikolaydubina/treemap"
 	"github.com/nikolaydubina/treemap/layout"
@@ -256,12 +257,20 @@ func wrapText(text string, fontSize int, W float64) []string {
 
 func splitWord(word string, fontSize int, W float64) (prefix string, rest string) {
 	var runes []rune
+	breakAt := 0
 	for _, r := range word {
 		candidate := string(append(runes, r))
 		if textWidth(candidate, float64(fontSize)) > W {
+			if breakAt > 0 {
+				wordRunes := []rune(word)
+				return string(wordRunes[:breakAt]), string(wordRunes[breakAt:])
+			}
 			return string(runes), string([]rune(word)[len(runes):])
 		}
 		runes = append(runes, r)
+		if !unicode.IsLetter(r) && !unicode.IsDigit(r) {
+			breakAt = len(runes)
+		}
 	}
 
 	return word, ""
