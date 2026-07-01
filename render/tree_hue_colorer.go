@@ -30,22 +30,7 @@ func (s TreeHueColorer) ColorBox(tree treemap.Tree, node string) color.Color {
 		}
 	}
 
-	// some of HCL is not valid. using generator from go-colorful package to get one colour
-	f := func(l, a, b float64) bool {
-		// target
-		th, tc, tl := s.Hues[node], s.C, s.L
-		// current
-		h, c, l := colorful.LabToHcl(l, a, b)
-		// withing range
-		return (math.Abs(h-th) < s.DeltaH) && (math.Abs(c-tc) < s.DeltaC) && (math.Abs(l-tl) < s.DeltaL)
-	}
-	palette, err := colorful.SoftPaletteEx(1, colorful.SoftPaletteSettings{CheckColor: f, Iterations: 500, ManySamples: true})
-	if err != nil {
-		// white
-		return colorful.Hcl(0, 0, 1)
-	}
-
-	return palette[0]
+	return colorful.Hcl(s.Hues[node], s.C, s.L).Clamped()
 }
 
 func (s TreeHueColorer) ColorText(tree treemap.Tree, node string) color.Color {

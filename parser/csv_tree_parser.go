@@ -82,6 +82,7 @@ func makeTree(nodes []treemap.Node) (*treemap.Tree, error) {
 
 	// for finding roots
 	hasParent := map[string]bool{}
+	var rootOrder []string
 
 	for _, node := range nodes {
 		if existingNode, ok := tree.Nodes[node.Path]; ok {
@@ -96,6 +97,9 @@ func makeTree(nodes []treemap.Node) (*treemap.Tree, error) {
 		tree.Nodes[node.Path] = node
 
 		parts := strings.Split(node.Path, "/")
+		if _, ok := hasParent[parts[0]]; !ok {
+			rootOrder = append(rootOrder, parts[0])
+		}
 		hasParent[parts[0]] = false
 
 		for parent, i := parts[0], 1; i < len(parts); i++ {
@@ -119,8 +123,8 @@ func makeTree(nodes []treemap.Node) (*treemap.Tree, error) {
 	}
 
 	var roots []string
-	for node, has := range hasParent {
-		if !has {
+	for _, node := range rootOrder {
+		if !hasParent[node] {
 			roots = append(roots, node)
 		}
 	}

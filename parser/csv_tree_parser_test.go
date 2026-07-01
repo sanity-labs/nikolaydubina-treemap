@@ -104,6 +104,27 @@ func TestMakeTree(t *testing.T) {
 			},
 		},
 		{
+			name: "when two roots, then fake root preserves input order",
+			nodes: []treemap.Node{
+				{Path: "b/d"},
+				{Path: "a/b"},
+			},
+			expTree: &treemap.Tree{
+				Nodes: map[string]treemap.Node{
+					"a":   {Path: "a"},
+					"a/b": {Path: "a/b"},
+					"b":   {Path: "b"},
+					"b/d": {Path: "b/d"},
+				},
+				To: map[string][]string{
+					"a":                  {"a/b"},
+					"b":                  {"b/d"},
+					"some-secret-string": {"b", "a"},
+				},
+				Root: "some-secret-string",
+			},
+		},
+		{
 			name: "when duplicate nodes, then overrides latest",
 			nodes: []treemap.Node{
 				{Path: "a/b"},
