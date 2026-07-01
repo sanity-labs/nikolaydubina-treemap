@@ -42,6 +42,7 @@ func main() {
 		colorBorder   string
 		fontSize      int
 		layoutMode    string
+		forceText     bool
 		imputeHeat    bool
 		keepLongPaths bool
 	)
@@ -59,6 +60,7 @@ func main() {
 	flag.StringVar(&colorBorder, "color-border", "auto", "color of borders (light, dark, auto)")
 	flag.IntVar(&fontSize, "font-size", 12, "font size of labels in pixels")
 	flag.StringVar(&layoutMode, "layout", render.LayoutSquarify, "layout algorithm (squarify, wide)")
+	flag.BoolVar(&forceText, "force-text", false, "render labels even when they do not fit")
 	flag.BoolVar(&imputeHeat, "impute-heat", false, "impute heat for parents(weighted sum) and leafs(0.5)")
 	flag.BoolVar(&keepLongPaths, "long-paths", false, "keep long paths when paren has single child")
 	flag.Parse()
@@ -149,6 +151,7 @@ func main() {
 		BorderColor: borderColor,
 		FontSize:    fontSize,
 		Layout:      layoutMode,
+		ForceText:   forceText,
 	}
 	spec := uiBuilder.NewUITreeMap(*tree, w, h, marginBox, paddingBox, padding)
 	renderer := render.SVGRenderer{}

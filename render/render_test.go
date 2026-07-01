@@ -5,6 +5,8 @@ import (
 	"math"
 	"strings"
 	"testing"
+
+	"github.com/nikolaydubina/treemap"
 )
 
 func TestTextWidth(t *testing.T) {
@@ -64,5 +66,42 @@ func TestTextSVGUsesTextFontSize(t *testing.T) {
 	}
 	if !strings.Contains(svg, `dy="21.600000"`) {
 		t.Fatalf("line height does not use text font size: %s", svg)
+	}
+}
+
+func TestNewUIBoxSkipsTextThatDoesNotFit(t *testing.T) {
+	box := UITreeMapBuilder{Colorer: NoneColorer{}}.NewUIBox("root", tinyTree(), 0, 0, 20, 20, 0, 0)
+	if box.Title != nil {
+		t.Fatalf("expected title to be skipped, got %#v", box.Title)
+	}
+}
+
+func TestNewUIBoxForceTextKeepsTextThatDoesNotFit(t *testing.T) {
+	box := UITreeMapBuilder{Colorer: NoneColorer{}, ForceText: true}.NewUIBox("root", tinyTree(), 0, 0, 20, 20, 0, 0)
+	if box.Title == nil {
+		t.Fatal("expected forced title")
+	}
+	if !strings.Contains(box.Title.Text, "VeryLongTitle") && !strings.Contains(box.Title.Text, "\n") {
+		t.Fatalf("wrong forced title text: %q", box.Title.Text)
+	}
+}
+
+func TestNewUIBoxForceTextFallsBackWhenTooNarrowToWrap(t *testing.T) {
+	box := UITreeMapBuilder{Colorer: NoneColorer{}, ForceText: true}.NewUIBox("root", tinyTree(), 0, 0, 5, 20, 0, 0)
+	if box.Title == nil {
+		t.Fatal("expected forced title")
+	}
+	if box.Title.Text != "VeryLongTitle" {
+		t.Fatalf("wrong fallback title text: %q", box.Title.Text)
+	}
+}
+
+func tinyTree() treemap.Tree {
+	return treemap.Tree{
+		Root: "root",
+		Nodes: map[string]treemap.Node{
+			"root": {Path: "root", Name: "VeryLongTitle", Size: 1},
+		},
+		To: map[string][]string{},
 	}
 }

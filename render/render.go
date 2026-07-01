@@ -64,6 +64,7 @@ type UITreeMapBuilder struct {
 	BorderColor color.Color
 	FontSize    int
 	Layout      string
+	ForceText   bool
 }
 
 func (s UITreeMapBuilder) NewUITreeMap(tree treemap.Tree, w, h, margin, padding, paddingRoot float64) UIBox {
@@ -98,22 +99,30 @@ func (s UITreeMapBuilder) NewUIBox(node string, tree treemap.Tree, x, y, w, h, m
 		BorderColor: s.BorderColor,
 	}
 
-	var textHeight float64
+	var titleHeight float64
 	if title := entityToSlash.Replace(tree.Nodes[node].Name); title != "" && title != "some-secret-string" {
 		// fit text
 		// margin here and padding to account for children
 		w := t.W - (2 * padding) - (2 * margin)
 		h := t.H - (2 * padding) - (2 * margin) - (2 * textMarginH)
 		fontSize := s.fontSize()
-		if wrappedTitle, th := fitText(title, fontSize, w); wrappedTitle != "" && th > 0 && th < h {
-			textHeight = th
+		wrappedTitle, th := fitText(title, fontSize, w)
+		if s.ForceText && wrappedTitle == "" {
+			wrappedTitle = title
+			th = textHeight(title, float64(fontSize))
+		}
+		if wrappedTitle != "" && th > 0 && (th < h || s.ForceText) {
+			titleHeight = th
+			if th >= h {
+				titleHeight = 0
+			}
 			// if enough space for text, then add
 			t.Title = &UIText{
 				Text:     wrappedTitle,
 				X:        t.X + padding + margin,
 				Y:        t.Y + padding + textMarginH,
 				W:        w,
-				H:        textHeight,
+				H:        titleHeight,
 				Scale:    1,
 				FontSize: fontSize,
 				Color:    s.Colorer.ColorText(tree, node),
@@ -132,9 +141,9 @@ func (s UITreeMapBuilder) NewUIBox(node string, tree treemap.Tree, x, y, w, h, m
 
 	childrenContainer := layout.Box{
 		X: t.X + padding,
-		Y: t.Y + padding + textHeight + (2 * textMarginH),
+		Y: t.Y + padding + titleHeight + (2 * textMarginH),
 		W: t.W - (2 * padding),
-		H: t.H - (2 * padding) - textHeight - (2 * textMarginH),
+		H: t.H - (2 * padding) - titleHeight - (2 * textMarginH),
 	}
 	boxes := layout.Squarify(childrenContainer, areas)
 	if s.layout() == LayoutWide {
