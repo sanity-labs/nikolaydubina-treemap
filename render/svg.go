@@ -98,20 +98,29 @@ func TextSVG(t *UIText) string {
 	g = g >> 8
 	b = b >> 8
 	o := float64(a>>8) / 255.0
+	fontSize := t.FontSize
+	if fontSize <= 0 {
+		fontSize = defaultFontSize
+	}
+	lines := strings.Split(t.Text, "\n")
+	lineSVG := ""
+	for _, line := range lines {
+		dy := textHeight(line, float64(fontSize))
+		lineSVG += fmt.Sprintf(`<tspan x="0" dy="%f">%s</tspan>`, dy, xmlEscaper.Replace(line))
+	}
 
 	s := fmt.Sprintf(`
 <text 
 	data-notex="1" 
 	text-anchor="start"
-	transform="translate(%f,%f) scale(%f)"
+	transform="translate(%f,%f)"
 	style="%s" 
 	data-math="N">%s</text>
 		`,
 		t.X,
-		t.Y+t.H,
-		t.Scale,
-		fmt.Sprintf("font-family: Open Sans, verdana, arial, sans-serif !important; font-size: %dpx; fill: rgb(%d, %d, %d); fill-opacity: %.2f; white-space: pre;", fontSize, r, g, b, o),
-		xmlEscaper.Replace(t.Text),
+		t.Y,
+		fmt.Sprintf("font-family: %s !important; font-size: %dpx; fill: rgb(%d, %d, %d); fill-opacity: %.2f; white-space: pre;", fontFamily, fontSize, r, g, b, o),
+		lineSVG,
 	)
 	return s
 }

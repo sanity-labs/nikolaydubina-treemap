@@ -40,6 +40,7 @@ func main() {
 		padding       float64
 		colorScheme   string
 		colorBorder   string
+		fontSize      int
 		imputeHeat    bool
 		keepLongPaths bool
 	)
@@ -55,9 +56,13 @@ func main() {
 	flag.Float64Var(&padding, "padding", 32, "padding around root content")
 	flag.StringVar(&colorScheme, "color", "balance", "color scheme (RdBu, balance, none)")
 	flag.StringVar(&colorBorder, "color-border", "auto", "color of borders (light, dark, auto)")
+	flag.IntVar(&fontSize, "font-size", 12, "font size of labels in pixels")
 	flag.BoolVar(&imputeHeat, "impute-heat", false, "impute heat for parents(weighted sum) and leafs(0.5)")
 	flag.BoolVar(&keepLongPaths, "long-paths", false, "keep long paths when paren has single child")
 	flag.Parse()
+	if fontSize <= 0 {
+		log.Fatal("font-size must be greater than 0")
+	}
 
 	in, err := io.ReadAll(os.Stdin)
 	if err != nil {
@@ -137,6 +142,7 @@ func main() {
 	uiBuilder := render.UITreeMapBuilder{
 		Colorer:     colorer,
 		BorderColor: borderColor,
+		FontSize:    fontSize,
 	}
 	spec := uiBuilder.NewUITreeMap(*tree, w, h, marginBox, paddingBox, padding)
 	renderer := render.SVGRenderer{}
