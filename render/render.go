@@ -5,8 +5,8 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/nikolaydubina/treemap"
-	"github.com/nikolaydubina/treemap/layout"
+	treemap "github.com/sanity-labs/nikolaydubina-treemap"
+	"github.com/sanity-labs/nikolaydubina-treemap/layout"
 )
 
 const (

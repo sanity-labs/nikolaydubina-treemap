@@ -8,9 +8,9 @@ import (
 	"log"
 	"os"
 
-	"github.com/nikolaydubina/treemap"
-	"github.com/nikolaydubina/treemap/parser"
-	"github.com/nikolaydubina/treemap/render"
+	treemap "github.com/sanity-labs/nikolaydubina-treemap"
+	"github.com/sanity-labs/nikolaydubina-treemap/parser"
+	"github.com/sanity-labs/nikolaydubina-treemap/render"
 )
 
 const doc string = `

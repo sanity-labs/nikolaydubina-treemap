@@ -3,7 +3,7 @@ package render
 import (
 	"testing"
 
-	"github.com/nikolaydubina/treemap"
+	treemap "github.com/sanity-labs/nikolaydubina-treemap"
 )
 
 func TestTreeHues(t *testing.T) {

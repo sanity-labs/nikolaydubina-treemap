@@ -4,7 +4,7 @@ import (
 	"image/color"
 
 	"github.com/lucasb-eyer/go-colorful"
-	"github.com/nikolaydubina/treemap"
+	treemap "github.com/sanity-labs/nikolaydubina-treemap"
 )
 
 var (

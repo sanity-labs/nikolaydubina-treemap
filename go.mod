@@ -1,4 +1,4 @@
-module github.com/nikolaydubina/treemap
+module github.com/sanity-labs/nikolaydubina-treemap
 
 go 1.17
 

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/nikolaydubina/treemap"
+	treemap "github.com/sanity-labs/nikolaydubina-treemap"
 )
 
 func TestMakeTree(t *testing.T) {

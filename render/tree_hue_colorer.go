@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/lucasb-eyer/go-colorful"
-	"github.com/nikolaydubina/treemap"
+	treemap "github.com/sanity-labs/nikolaydubina-treemap"
 )
 
 // TreeHueColorer this algorithm will split Hue in NCL ranges such that deeper nodes have more specific hue.
